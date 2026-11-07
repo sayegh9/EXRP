@@ -1562,15 +1562,27 @@
         }
       };
 
+      const timerIds = [];
+      const clearAllTimers = () => {
+        timerIds.forEach(id => clearTimeout(id));
+        timerIds.length = 0;
+      };
+
       // Progress through stages with smooth responsive micro-delays
-      setTimeout(() => advanceStage(stage1, stage2), 400);
-      setTimeout(() => advanceStage(stage2, stage3), 850);
+      timerIds.push(setTimeout(() => advanceStage(stage1, stage2), 400));
+      timerIds.push(setTimeout(() => advanceStage(stage2, stage3), 850));
 
       const handleDeploySuccess = (res) => {
-        advanceStage(stage3, stage4);
+        clearAllTimers();
+        [stage1, stage2, stage3, stage4].forEach(st => {
+          if (st) {
+            st.className = 'exrp-stage-item completed';
+            const icon = st.querySelector('.exrp-stage-icon');
+            if (icon) icon.textContent = '✓';
+          }
+        });
 
         setTimeout(() => {
-          advanceStage(stage4, null);
           this.isDeploying = false;
           this.sendBtnEl.disabled = !this.inputEl.value.trim();
 
@@ -1729,8 +1741,10 @@
       };
 
       const handleDeployFailure = (errReason) => {
-        stage3.className = 'exrp-stage-item failed';
-        stage3.querySelector('.exrp-stage-icon').textContent = '✕';
+        clearAllTimers();
+        if (stage1) { stage1.className = 'exrp-stage-item completed'; const ic = stage1.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✓'; }
+        if (stage2) { stage2.className = 'exrp-stage-item completed'; const ic = stage2.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✓'; }
+        if (stage3) { stage3.className = 'exrp-stage-item failed'; const ic = stage3.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✕'; }
         this.isDeploying = false;
         this.sendBtnEl.disabled = !this.inputEl.value.trim();
 
@@ -2146,19 +2160,31 @@
         }
       };
 
+      const timerIds = [];
+      const clearAllTimers = () => {
+        timerIds.forEach(id => clearTimeout(id));
+        timerIds.length = 0;
+      };
+
       // Progress through initial verification stages
-      setTimeout(() => advanceStage(stage1, stage2), 350);
-      setTimeout(() => advanceStage(stage2, stage3), 750);
+      timerIds.push(setTimeout(() => advanceStage(stage1, stage2), 350));
+      timerIds.push(setTimeout(() => advanceStage(stage2, stage3), 750));
 
       const targetDocType = (window.cur_frm && window.cur_frm.doctype) ? window.cur_frm.doctype : (workflowDef.document_type || proposal.target_doctype || doctype);
       const deploymentId = (proposal && proposal.deployment_id) || ('dep_wf_' + Math.random().toString(36).substring(2, 10));
       const deployedWfPayload = proposal.workflow || workflowDef;
 
       const handleDeploySuccess = (res) => {
-        advanceStage(stage3, stage4);
+        clearAllTimers();
+        [stage1, stage2, stage3, stage4].forEach(st => {
+          if (st) {
+            st.className = 'exrp-stage-item completed';
+            const icon = st.querySelector('.exrp-stage-icon');
+            if (icon) icon.textContent = '✓';
+          }
+        });
 
         setTimeout(() => {
-          advanceStage(stage4, null);
           this.isDeploying = false;
           this.sendBtnEl.disabled = !this.inputEl.value.trim();
 
@@ -2302,8 +2328,10 @@
       };
 
       const handleDeployFailure = (errReason) => {
-        stage3.className = 'exrp-stage-item failed';
-        stage3.querySelector('.exrp-stage-icon').textContent = '✕';
+        clearAllTimers();
+        if (stage1) { stage1.className = 'exrp-stage-item completed'; const ic = stage1.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✓'; }
+        if (stage2) { stage2.className = 'exrp-stage-item completed'; const ic = stage2.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✓'; }
+        if (stage3) { stage3.className = 'exrp-stage-item failed'; const ic = stage3.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✕'; }
         this.isDeploying = false;
         this.sendBtnEl.disabled = !this.inputEl.value.trim();
 
@@ -2716,9 +2744,15 @@
         }
       };
 
+      const timerIds = [];
+      const clearAllTimers = () => {
+        timerIds.forEach(id => clearTimeout(id));
+        timerIds.length = 0;
+      };
+
       // Progress through initial verification stages
-      setTimeout(() => advanceStage(stage1, stage2), 350);
-      setTimeout(() => advanceStage(stage2, stage3), 750);
+      timerIds.push(setTimeout(() => advanceStage(stage1, stage2), 350));
+      timerIds.push(setTimeout(() => advanceStage(stage2, stage3), 750));
 
       const targetDocType = (window.cur_frm && window.cur_frm.doctype) ? window.cur_frm.doctype : (reportDef.ref_doctype || proposal.target_doctype || doctype);
       const deploymentId = (proposal && proposal.deployment_id) || ('dep_rep_' + Math.random().toString(36).substring(2, 10));
@@ -2732,7 +2766,14 @@
       }
 
       const handleDeploySuccess = (res) => {
-        advanceStage(stage3, null);
+        clearAllTimers();
+        [stage1, stage2, stage3].forEach(st => {
+          if (st) {
+            st.className = 'exrp-stage-item completed';
+            const icon = st.querySelector('.exrp-stage-icon');
+            if (icon) icon.textContent = '✓';
+          }
+        });
 
         setTimeout(() => {
           this.isDeploying = false;
@@ -2742,7 +2783,10 @@
 
           const activeDepId = (res && res.deployment_id) || deploymentId;
           const activeRepName = (res && res.report_name) || reportName;
-          const reportUrl = (res && res.report_url) || `/app/query-report/${encodeURIComponent(activeRepName)}`;
+          const docSlug = (window.frappe && window.frappe.router && typeof window.frappe.router.slug === 'function')
+            ? window.frappe.router.slug(targetDocType)
+            : targetDocType.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+          const reportUrl = (res && res.report_url) || `/app/${docSlug}/view/report/${encodeURIComponent(activeRepName)}`;
 
           // Update header status badge to [REPORT DEPLOYED]
           const headerBadge = document.getElementById(`${cardId}-header-badge`);
@@ -2774,7 +2818,7 @@
           if (openReportBtn) {
             openReportBtn.addEventListener('click', () => {
               if (window.frappe && typeof window.frappe.set_route === 'function') {
-                window.frappe.set_route('query-report', activeRepName);
+                window.frappe.set_route('List', targetDocType, 'Report', activeRepName);
               } else {
                 window.open(reportUrl, '_blank');
               }
@@ -2893,8 +2937,10 @@
       };
 
       const handleDeployFailure = (errReason) => {
-        stage3.className = 'exrp-stage-item failed';
-        stage3.querySelector('.exrp-stage-icon').textContent = '✕';
+        clearAllTimers();
+        if (stage1) { stage1.className = 'exrp-stage-item completed'; const ic = stage1.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✓'; }
+        if (stage2) { stage2.className = 'exrp-stage-item completed'; const ic = stage2.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✓'; }
+        if (stage3) { stage3.className = 'exrp-stage-item failed'; const ic = stage3.querySelector('.exrp-stage-icon'); if (ic) ic.textContent = '✕'; }
         this.isDeploying = false;
         if (this.sendBtnEl) {
           this.sendBtnEl.disabled = !(this.inputEl && this.inputEl.value && this.inputEl.value.trim());
@@ -2938,12 +2984,15 @@
         });
       } else {
         // Mock deployment success for standalone testing
+        const docSlug = (window.frappe && window.frappe.router && typeof window.frappe.router.slug === 'function')
+          ? window.frappe.router.slug(targetDocType)
+          : targetDocType.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
         setTimeout(() => {
           handleDeploySuccess({
             status: 'APPLIED',
             disposition: 'REPORT_BUILDER_DEPLOYED',
             report_name: reportName,
-            report_url: `/app/query-report/${encodeURIComponent(reportName)}`,
+            report_url: `/app/${docSlug}/view/report/${encodeURIComponent(reportName)}`,
             doctype: targetDocType,
           });
         }, 1200);

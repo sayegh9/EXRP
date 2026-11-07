@@ -228,7 +228,7 @@ class TestPhase4ReportEngine(unittest.TestCase):
         self.assertEqual(outcome["status"], "APPLIED")
         self.assertEqual(outcome["disposition"], "REPORT_BUILDER_DEPLOYED")
         self.assertEqual(outcome["report_name"], rd.report_name)
-        self.assertEqual(outcome["report_url"], f"/app/query-report/{rd.report_name}")
+        self.assertEqual(outcome["report_url"], f"/app/sales-order/view/report/{rd.report_name}")
 
         # Verify Frappe Report record in adapter
         rep_doc = self.adapter.get_report(rd.report_name)

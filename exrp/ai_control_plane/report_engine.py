@@ -618,6 +618,7 @@ def execute_report_deployment(
 
         execution_time_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
+        doc_slug = re.sub(r"[^a-zA-Z0-9]+", "-", rd.ref_doctype).strip("-").lower()
         if apply_error:
             outcome = {
                 "deployment_id": deployment_id,
@@ -639,7 +640,7 @@ def execute_report_deployment(
                 "disposition": "REPORT_BUILDER_DEPLOYED",
                 "doctype": doctype,
                 "report_name": rd.report_name,
-                "report_url": f"/app/query-report/{rd.report_name}",
+                "report_url": f"/app/{doc_slug}/view/report/{rd.report_name}",
                 "columns_count": len(rd.columns),
                 "filters_count": len(rd.filters),
                 "baseline_snapshot": baseline_snapshot,
